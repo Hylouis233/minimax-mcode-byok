@@ -1,10 +1,10 @@
 {
-  "_comment": "合并到 mcode 用户级 MCP 配置 ~/.minimax/mcp.json（Windows: C:\\Users\\<你>\\.minimax\\mcp.json）。文件已存在时，只把 minimax-video-byok 条目合并进已有的 mcpServers 对象。删除本行后使用。",
+  "_comment": "合并到 mcode 用户级 MCP 配置 ~/.minimax/mcp.json（Windows: C:\\Users\\<你>\\.minimax\\mcp.json）。文件已存在时，只把 minimax-mcode-byok 条目合并进已有的 mcpServers 对象。删除本行后使用。",
   "mcpServers": {
-    "minimax-video-byok": {
+    "minimax-mcode-byok": {
       "command": "node",
       "args": [
-        "C:\\path\\to\\minimax-video-byok\\mcp-server.mjs"
+        "C:\\path\\to\\minimax-mcode-byok\\mcp-server.mjs"
       ],
       "env": {
         "MINIMAX_API_KEY": "你的开放平台APIKey",

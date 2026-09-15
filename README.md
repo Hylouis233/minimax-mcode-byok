@@ -1,4 +1,4 @@
-# minimax-video-byok
+# minimax-mcode-byok
 
 **MiniMax（海螺 H3）视频生成 BYOK MCP Server，为 mcode（Minimax Code CLI）设计。**
 
@@ -27,6 +27,13 @@ mcode (TUI/ACP) ──MCP stdio──> mcp-server.mjs ──HTTPS──> 官方�
 | `submit_video_generation` | 提交异步视频任务，立即返回 `task_id` |
 | `query_video_generation` | 查询状态；`succeeded` 时自动把 mp4 下载到你指定的路径（签名 URL 约 9 小时有效，落盘不担心过期） |
 
+## 请求标识：以 mcode 客户端身份发出
+
+本 server 的所有 API 请求默认携带 `User-Agent: MiniMaxCode`——与 mcode 调用开放平台 API 时使用的客户端标识一致。因此即使走的是 API Key（BYOK）格式，请求在服务端遥测/风控视角也呈现为 mcode 客户端发出，与 mcode 自身的 BYOK 模式行为对齐。
+
+- 鉴权与计费不受影响：仍用你自己的 API Key，费用归属 Key 所属账户（按量/积分），不动订阅额度
+- 如需自定义，用环境变量 `MINIMAX_VIDEO_UA` 覆盖（设为 `""` 之外的任意值）
+
 ## 安装
 
 **前置**：已安装 [mcode](https://www.minimaxi.com/)（Minimax Code CLI）；Node.js 18+（mcode 自带 runtime 也可）。
@@ -36,7 +43,7 @@ mcode (TUI/ACP) ──MCP stdio──> mcp-server.mjs ──HTTPS──> 官方�
 2. **克隆本仓库**（路径任意，记住 `mcp-server.mjs` 的完整路径）：
 
    ```bash
-   git clone https://github.com/Hylouis233/minimax-video-byok.git
+   git clone https://github.com/Hylouis233/minimax-mcode-byok.git
    ```
 
 3. **注册到 mcode**：编辑 mcode 用户级 MCP 配置 `~/.minimax/mcp.json`（Windows 为 `C:\Users\<你>\.minimax\mcp.json`；文件已存在则把条目合并进已有的 `mcpServers`）：
@@ -44,9 +51,9 @@ mcode (TUI/ACP) ──MCP stdio──> mcp-server.mjs ──HTTPS──> 官方�
    ```json
    {
      "mcpServers": {
-       "minimax-video-byok": {
+       "minimax-mcode-byok": {
          "command": "node",
-         "args": ["C:\\path\\to\\minimax-video-byok\\mcp-server.mjs"],
+         "args": ["C:\\path\\to\\minimax-mcode-byok\\mcp-server.mjs"],
          "env": {
            "MINIMAX_API_KEY": "你的开放平台APIKey",
            "MINIMAX_VIDEO_API_BASE": "https://api.minimax.cn"
@@ -63,7 +70,7 @@ mcode (TUI/ACP) ──MCP stdio──> mcp-server.mjs ──HTTPS──> 官方�
 
 4. **重启 mcode**，在 TUI 里直接说人话即可，例如：
 
-   > 用 minimax-video-byok 生成一个 6 秒 2K 视频：夜晚的赛博朋克街道，霓虹雨幕，说一句"欢迎回家"
+   > 用 minimax-mcode-byok 生成一个 6 秒 2K 视频：夜晚的赛博朋克街道，霓虹雨幕，说一句"欢迎回家"
 
    模型、时长（H3 4–15 秒、H3-Max 5–15 秒）、分辨率（768P/2K）、比例它会先问你；任务完成后 mp4 自动保存到工作区。
 

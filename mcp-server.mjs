@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * minimax-video-byok — MiniMax 视频生成 BYOK MCP Server（mcode 插件）
- * https://github.com/Hylouis233/minimax-video-byok · MIT License
+ * minimax-mcode-byok — MiniMax 视频生成 BYOK MCP Server（mcode 插件）
+ * https://github.com/Hylouis233/minimax-mcode-byok · MIT License
  *
  * 把 mcode 内置 Matrix 的 submit_video_generation / query_video_generation
  * 两个工具移植到官方开放平台 V2 API，鉴权使用你自己的 API Key（BYOK）：
@@ -12,6 +12,10 @@
  * 环境变量：
  *   MINIMAX_API_KEY        必填，开放平台「账户管理 > 接口密钥」获取
  *   MINIMAX_VIDEO_API_BASE 可选，默认 https://api.minimax.cn（国际站可改 https://api.minimaxi.com）
+ *   MINIMAX_VIDEO_UA       可选，请求 User-Agent，默认 MiniMaxCode（与 mcode
+ *                          调开放平台 API 的客户端标识一致，使本 server 的
+ *                          请求在服务端遥测中呈现为 mcode 客户端；计费仍按
+ *                          API Key 归属到 Key 所属账户）
  *
  * 支持 MiniMax-H3 / MiniMax-H3-Max（V2 合同）。MiniMax-Hailuo-2.3 走旧版 V1
  * 接口，本 server 不包装，收到会返回明确错误。
@@ -24,6 +28,8 @@ import { dirname, isAbsolute, resolve, extname } from "node:path";
 
 const API_BASE = (process.env.MINIMAX_VIDEO_API_BASE || "https://api.minimax.cn").replace(/\/+$/, "");
 const API_KEY = process.env.MINIMAX_API_KEY || "";
+// 与 mcode 调开放平台 API 相同的客户端标识（cli.js: User-Agent: "MiniMaxCode"）
+const CLIENT_UA = process.env.MINIMAX_VIDEO_UA || "MiniMaxCode";
 
 const MODELS = {
   "MiniMax-H3": { resolutions: ["768P", "2K"], defaultResolution: "2K", duration: [4, 15] },
@@ -126,7 +132,7 @@ function ok(text) {
 function checkKey() {
   if (!API_KEY) {
     throw new Error(
-      "未配置 MINIMAX_API_KEY。请在 ~/.minimax/mcp.json 的 minimax-video-byok.env 中填入开放平台 API Key（账户管理 > 接口密钥），然后重启 mcode。"
+      "未配置 MINIMAX_API_KEY。请在 ~/.minimax/mcp.json 的 minimax-mcode-byok.env 中填入开放平台 API Key（账户管理 > 接口密钥），然后重启 mcode。"
     );
   }
 }
@@ -138,6 +144,7 @@ async function apiFetch(path, init = {}) {
       Authorization: `Bearer ${API_KEY}`,
       "Content-Type": "application/json",
       Accept: "application/json",
+      "User-Agent": CLIENT_UA,
       ...(init.headers || {}),
     },
     signal: AbortSignal.timeout(init.timeoutMs ?? 60_000),
@@ -294,7 +301,7 @@ async function handleMsg(msg, socket) {
       return send({
         protocolVersion: typeof requested === "string" && requested ? requested : "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "minimax-video-byok", version: "1.0.0" },
+        serverInfo: { name: "minimax-mcode-byok", version: "1.1.0" },
       });
     }
     if (method === "tools/list") return send({ tools: TOOLS });
