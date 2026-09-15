@@ -1,0 +1,23 @@
+{
+  "name": "minimax-video-byok",
+  "version": "1.0.0",
+  "description": "MiniMax (Hailuo H3) video generation BYOK MCP server for mcode — wraps the official /v2/video_generation API with your own API key",
+  "type": "module",
+  "main": "mcp-server.mjs",
+  "scripts": {
+    "start": "node mcp-server.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "minimax",
+    "mcode",
+    "video-generation",
+    "hailuo",
+    "byok"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hylouis233/minimax-video-byok"
+  }
+}
